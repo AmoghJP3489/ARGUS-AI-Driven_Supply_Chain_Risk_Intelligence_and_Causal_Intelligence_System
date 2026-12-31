@@ -29,12 +29,22 @@ public class RedisService {
             redisTemplate.opsForValue().set(key, value, ttl, TimeUnit.MINUTES);
         } catch (Exception e) {
             log.warn("Cannot add data to redis with TTL, falling back: {}", e.getMessage());
-            redisTemplate.opsForValue().set(key, value);
+            try {
+                redisTemplate.opsForValue().set(key, value);
+            } catch (Exception fallbackEx) {
+                log.warn("Redis unavailable while setting key {}: {}", key, fallbackEx.getMessage());
+            }
         }
     }
 
     public <T> T get(String key, Class<T> responseClass) {
-        Object object = redisTemplate.opsForValue().get(key);
+        Object object;
+        try {
+            object = redisTemplate.opsForValue().get(key);
+        } catch (Exception e) {
+            log.warn("Redis unavailable while getting key {}: {}", key, e.getMessage());
+            return null;
+        }
         if (object == null) {
             return null;
         }

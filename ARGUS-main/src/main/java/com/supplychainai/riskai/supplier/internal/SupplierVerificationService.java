@@ -179,6 +179,18 @@ public class SupplierVerificationService {
     }
 
     @Transactional
+    public Optional<Supplier> markPending(Long supplierId) {
+        if (supplierId == null) {
+            return Optional.empty();
+        }
+        return supplierRepository.findById(supplierId).map(supplier -> {
+            supplier.setVerificationStatus(SupplierVerificationStatus.PENDING);
+            supplier.setVerificationReason(null);
+            return supplierRepository.save(supplier);
+        });
+    }
+
+    @Transactional
     public Optional<Supplier> markFailed(Long supplierId, String reason) {
         if (supplierId == null) {
             return Optional.empty();

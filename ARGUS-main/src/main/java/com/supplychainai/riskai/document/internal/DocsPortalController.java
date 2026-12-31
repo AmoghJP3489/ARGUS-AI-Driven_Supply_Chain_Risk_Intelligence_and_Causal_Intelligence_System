@@ -22,8 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.supplychainai.riskai.document.DocumentMetadata;
-import com.supplychainai.riskai.supplier.SupplierRepository;
-import com.supplychainai.riskai.supplier.SupplierVerificationStatus;
 
 @RestController
 public class DocsPortalController {
@@ -32,15 +30,12 @@ public class DocsPortalController {
 
     private final DocsUploadService docsUploadService;
     private final DocsStorageService docsStorageService;
-    private final SupplierRepository supplierRepository;
 
     public DocsPortalController(
             DocsUploadService docsUploadService,
-            DocsStorageService docsStorageService,
-            SupplierRepository supplierRepository) {
+            DocsStorageService docsStorageService) {
         this.docsUploadService = docsUploadService;
         this.docsStorageService = docsStorageService;
-        this.supplierRepository = supplierRepository;
     }
 
     @PostMapping("/api/supplier/docs/upload")
@@ -56,17 +51,6 @@ public class DocsPortalController {
         }
 
         try {
-            try {
-                Long numericSupplierId = Long.valueOf(supplierId);
-                supplierRepository.findById(numericSupplierId).ifPresent(supplier -> {
-                    supplier.setVerificationStatus(SupplierVerificationStatus.PENDING);
-                    supplier.setVerificationReason(null);
-                    supplierRepository.save(supplier);
-                });
-            } catch (NumberFormatException ignored) {
-                // Non-numeric subject; skip supplier status reset
-            }
-
             DocumentMetadata metadata = docsUploadService.uploadDocs(file, supplierId, supplierName);
             return ResponseEntity.ok(Map.ofEntries(
                 Map.entry("docId", metadata.idd().toHexString()),

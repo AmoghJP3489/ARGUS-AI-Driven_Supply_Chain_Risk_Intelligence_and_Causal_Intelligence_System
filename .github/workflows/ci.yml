@@ -1,0 +1,91 @@
+name: ARGUS CI
+
+on:
+  push:
+    branches: [updated-project, main]
+  pull_request:
+    branches: [updated-project, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Java 21 + Maven)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ARGUS-main
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ARGUS-main/pom.xml
+
+      - name: Make Maven Wrapper executable
+        run: chmod +x mvnw
+
+      - name: Run crucial backend unit tests
+        run: >-
+          ./mvnw test -B
+          -Dtest="DocumentExtractionServiceTest,GstSupplierVerificationTest,SupplierControllerTest,SupplierVerificationServiceTest,RiskAggregatorTest,RiskControllerTest,RiskServiceCacheTest,NewsAndQueryFilterTest,SearchQueryPromptTest,CausalSimulatorServiceTest,!CausalSimulatorServiceTest#testLiveOpenMeteoRealCall"
+
+      - name: Verify Spring Modulith boundaries
+        run: ./mvnw test -B -Dtest="ModulithArchitectureTest"
+
+      - name: Build backend fat JAR
+        run: ./mvnw package -DskipTests -B
+
+  frontend:
+    name: Frontend (React + Vite + TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: argus-v2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: argus-v2/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and build production bundle
+        run: npm run build
+
+      - name: Lint frontend source
+        run: npx oxlint src
+
+  ocr-sidecar:
+    name: OCR Sidecar (Python 3.11)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ARGUS-main/ocr-sidecar
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check Python syntax
+        run: python -m py_compile app.py

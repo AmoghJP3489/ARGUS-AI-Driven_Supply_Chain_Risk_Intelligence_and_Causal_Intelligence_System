@@ -44,7 +44,6 @@ function Get-PortOwner {
 
 Write-Host "Checking prerequisite services on localhost..."
 $deps = @(
-    @{ Name = "MySQL"; Port = 3306 },
     @{ Name = "Postgres"; Port = 5432 },
     @{ Name = "Redis"; Port = 6379 },
     @{ Name = "MongoDB"; Port = 27017 },

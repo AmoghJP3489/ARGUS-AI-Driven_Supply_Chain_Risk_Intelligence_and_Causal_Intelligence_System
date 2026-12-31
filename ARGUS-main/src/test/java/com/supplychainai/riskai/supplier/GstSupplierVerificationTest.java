@@ -30,7 +30,7 @@ import com.supplychainai.riskai.supplier.internal.SupplierVerificationService;
 
 class GstSupplierVerificationTest {
 
-    private static final Path TEST_GST_CSV = Paths.get("D:/Final-argus/test-data/gst_registry_TEST.csv");
+    private static final Path TEST_GST_CSV = Paths.get("../test-data/gst_registry_TEST.csv");
     private static final Path SAMPLE_INVOICE = Paths.get("samples/tata-coffee-gst-invoice.pdf");
 
     private SupplierVerificationService verificationService;

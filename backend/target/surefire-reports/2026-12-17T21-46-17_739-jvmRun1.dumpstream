@@ -1,0 +1,3 @@
+# Created at 2026-12-17T21:46:24.288
+Corrupted channel by directly writing to native stream in forked JVM 1. Stream '[6.263s][error][attach] could not open write-only (5) pipe \\.\pipe\javatool-1844099046'.
+

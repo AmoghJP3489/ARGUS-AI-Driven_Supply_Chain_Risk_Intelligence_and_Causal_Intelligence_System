@@ -17,28 +17,13 @@ public class DatabaseConfig {
 
     @Bean
     @Primary
-    @ConfigurationProperties("app.datasource.tidb")
-    public DataSourceProperties tidbDataSourceProperties() {
-        return new DataSourceProperties();
-    }
-
-    @Bean
-    @Primary
-    @ConfigurationProperties("app.datasource.tidb.configuration")
-    public HikariDataSource tidbDataSource(
-            @Qualifier("tidbDataSourceProperties") DataSourceProperties properties) {
-        return properties.initializeDataSourceBuilder()
-                .type(HikariDataSource.class)
-                .build();
-    }
-
-    @Bean
     @ConfigurationProperties("app.datasource.pgvector")
     public DataSourceProperties pgvectorDataSourceProperties() {
         return new DataSourceProperties();
     }
 
     @Bean
+    @Primary
     @ConfigurationProperties("app.datasource.pgvector.configuration")
     public HikariDataSource pgvectorDataSource(
             @Qualifier("pgvectorDataSourceProperties") DataSourceProperties properties) {

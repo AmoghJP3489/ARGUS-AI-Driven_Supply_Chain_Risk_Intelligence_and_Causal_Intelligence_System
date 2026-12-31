@@ -1,0 +1,14 @@
+com\supplychainai\riskai\BenchmarkHarnessTest$1.class
+com\supplychainai\riskai\causal\CausalSimulatorServiceTest$3.class
+com\supplychainai\riskai\causal\CausalSimulatorServiceTest$2.class
+com\supplychainai\riskai\causal\CausalSimulatorServiceTest$4.class
+com\supplychainai\riskai\ModulithArchitectureTest.class
+com\supplychainai\riskai\causal\CausalSimulatorServiceTest$1.class
+com\supplychainai\riskai\causal\CausalSimulatorServiceTest.class
+com\supplychainai\riskai\BenchmarkHarnessTest.class
+com\supplychainai\riskai\document\internal\DocsStorageServiceTest.class
+com\supplychainai\riskai\DocumentExtractionServiceTest$1.class
+com\supplychainai\riskai\LiveOcrSidecarIntegrationTest.class
+com\supplychainai\riskai\document\internal\DocsUploadServiceTest.class
+com\supplychainai\riskai\RiskaiApplicationTests.class
+com\supplychainai\riskai\DocumentExtractionServiceTest.class

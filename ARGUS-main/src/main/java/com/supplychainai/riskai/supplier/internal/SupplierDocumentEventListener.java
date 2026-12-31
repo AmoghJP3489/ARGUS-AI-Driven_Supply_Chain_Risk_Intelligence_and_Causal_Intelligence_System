@@ -1,6 +1,7 @@
 package com.supplychainai.riskai.supplier.internal;
 
 import com.supplychainai.riskai.document.DocumentExtractedEvent;
+import com.supplychainai.riskai.document.DocumentUploadedEvent;
 import com.supplychainai.riskai.document.ExtractionStatus;
 import com.supplychainai.riskai.supplier.Supplier;
 import com.supplychainai.riskai.supplier.SupplierVerificationStatus;
@@ -25,6 +26,19 @@ public class SupplierDocumentEventListener {
             ApplicationEventPublisher eventPublisher) {
         this.supplierVerificationService = supplierVerificationService;
         this.eventPublisher = eventPublisher;
+    }
+
+    @EventListener
+    public void onDocumentUploaded(DocumentUploadedEvent event) {
+        if (event.supplierId() == null) {
+            return;
+        }
+        try {
+            Long supplierId = Long.valueOf(event.supplierId());
+            supplierVerificationService.markPending(supplierId);
+        } catch (NumberFormatException ex) {
+            log.debug("Supplier ID {} is not numeric, skipping PENDING status reset", event.supplierId());
+        }
     }
 
     @Async
